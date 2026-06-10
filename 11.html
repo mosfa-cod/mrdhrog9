@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌟 أكاديمية الأستاذ مصطفى عبدالعال دحروج</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #fff1f2; /* Rose 50 */
+            --accent: #db2777; /* Pink 600 */
+            --text-main: #831843; /* Pink 900 */
+            --card-border: #fbcfe8; /* Pink 200 */
+            --result-bg: #fff;
+            --header-bg: #ffffff;
+        }
+
+        .dark-mode {
+            --bg-main: #1a1a1a;
+            --accent: #f472b6; /* Pink 400 */
+            --text-main: #fce7f3;
+            --card-border: #333;
+            --result-bg: #262626;
+            --header-bg: #111111;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-main);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+
+        .main-app {
+            background: var(--result-bg);
+            width: 95vw;
+            max-width: 480px;
+            height: 92vh;
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border: 8px solid var(--header-bg);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .content { flex: 1; overflow-y: auto; padding: 15px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+        .content::-webkit-scrollbar { width: 6px; }
+        .content::-webkit-scrollbar-thumb { background-color: var(--accent); border-radius: 10px; }
+
+        .level-card {
+            background: var(--result-bg); border: 3px solid var(--card-border);
+            border-radius: 25px; padding: 20px; text-align: center;
+            cursor: pointer; transition: 0.3s; margin-bottom: 15px;
+            box-shadow: 0 4px 0 var(--card-border);
+            color: var(--text-main);
+        }
+        .level-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+
+        .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .num-card { 
+            background: var(--result-bg); border: 3px solid var(--card-border); border-radius: 20px; 
+            padding: 20px 5px; text-align: center; font-size: 1.8rem; font-weight: 900; 
+            color: var(--accent); cursor: pointer; transition: 0.2s;
+            box-shadow: 0 4px 0 var(--card-border);
+        }
+        .num-card:hover { transform: translateY(-3px); background: var(--bg-main); }
+
+        .results-list { display: flex; flex-direction: column; gap: 12px; }
+        .table-row-card { 
+            display: flex; justify-content: center; align-items: center;
+            padding: 18px; background: var(--bg-main); border: 2px solid var(--card-border);
+            border-radius: 22px; font-size: 2rem; font-weight: 900; color: var(--text-main);
+            width: 100%; gap: 15px;
+        }
+        .math-res-box { color: var(--accent); background: var(--result-bg); padding: 2px 20px; border-radius: 15px; border: 2px solid var(--card-border); }
+
+        .visual-area {
+            background: var(--bg-main); border-radius: 20px;
+            padding: 10px; min-height: 80px; margin-bottom: 10px;
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+        }
+        .visual-group { display: flex; gap: 2px; border: 2px dashed var(--accent); padding: 4px; border-radius: 10px; background: var(--result-bg); }
+
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; background: var(--bg-main); border-radius: 30px; }
+        .key { background: var(--result-bg); padding: 18px; border-radius: 20px; font-size: 1.8rem; font-weight: 900; text-align: center; cursor: pointer; color: var(--text-main); box-shadow: 0 4px 0 var(--card-border); }
+        .key:active { transform: translateY(2px); box-shadow: none; }
+        
+        .dark-toggle {
+            cursor: pointer; font-size: 1.5rem; padding: 5px; border-radius: 50%; background: var(--bg-main);
+            width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+
+        .academy-banner {
+            background: linear-gradient(135deg, #db2777, #f472b6);
+            color: white; padding: 10px; text-align: center; font-size: 0.8rem; font-weight: bold;
+        }
+        
+        .hidden { display: none !important; }
+        #char-msg { position: absolute; bottom: 20px; left: 20px; width: 110px; display: none; z-index: 100; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="main-app" id="app-container">
+    <div class="academy-banner">
+        🎓 أكاديمية الأستاذ مصطفى عبدالعال دحروج 🎓
+    </div>
+    
+    <!-- Header -->
+    <div class="p-4 flex justify-between items-center border-b z-20" style="background: var(--header-bg)">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl" id="home-icon" onclick="goHome()" style="cursor:pointer">🏠</span>
+            <h1 class="font-black text-pink-700 leading-tight text-sm" style="color: var(--accent)">أكاديمية المبدعين<br><span class="text-xs">بإشراف أ. مصطفى دحروج</span></h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="dark-toggle" onclick="toggleDark()" id="dark-btn">🌙</div>
+            <div class="bg-yellow-100 px-3 py-1 rounded-full text-xs font-bold text-yellow-700">🏆 <span id="high-score">0</span></div>
+            <div class="bg-pink-100 px-3 py-1 rounded-full text-xs font-bold text-pink-700">⭐ <span id="score">0</span></div>
+        </div>
+    </div>
+
+    <div class="content" id="main-content">
+        <!-- Home Screen -->
+        <div id="home-screen">
+            <div class="text-center mb-6">
+                <img src="https://img.freepik.com/free-vector/cute-little-boy-girl-with-math-symbols-cartoon_1308-59154.jpg" class="w-40 mx-auto rounded-3xl shadow-lg mb-4">
+                <h2 class="text-2xl font-black" style="color: var(--text-main)">عالم الأرقام الودود ✨</h2>
+                <p class="font-bold mt-2" style="color: var(--accent)">أكاديمية الأستاذ مصطفى عبدالعال دحروج</p>
+            </div>
+            <div class="level-card" onclick="startTest(1, 5)">
+                <h3 class="text-xl font-black text-green-500">مستوى البراعم 🌱</h3>
+                <p class="opacity-70 font-bold">جداول الضرب من 1 إلى 5</p>
+            </div>
+            <div class="level-card" onclick="startTest(6, 12)">
+                <h3 class="text-xl font-black text-orange-500">مستوى الأبطال 🦁</h3>
+                <p class="opacity-70 font-bold">جداول الضرب من 6 إلى 12</p>
+            </div>
+            <div class="level-card" onclick="showLearnGrid()">
+                <h3 class="text-xl font-black text-purple-500">مكتبة الجداول 📖</h3>
+                <p class="opacity-70 font-bold">المراجعة البصرية الممتعة</p>
+            </div>
+        </div>
+
+        <!-- Learn Grid Screen -->
+        <div id="learn-grid" class="hidden">
+            <div class="text-center mb-4">
+                <h2 class="text-xl font-black" style="color: var(--text-main)">مكتبة المبدعين</h2>
+            </div>
+            <div class="num-grid" id="grid-container"></div>
+        </div>
+
+        <!-- Table Details Screen -->
+        <div id="table-details" class="hidden">
+            <button class="w-full bg-pink-600 text-white py-3 rounded-2xl mb-6 font-bold shadow-md" onclick="showLearnGrid()">⬅️ عودة للمكتبة</button>
+            <h2 id="table-title" class="text-xl font-black text-center mb-6 py-3 rounded-2xl border" style="background: var(--bg-main); border-color: var(--card-border); color: var(--text-main)"></h2>
+            <div id="rows-container" class="results-list"></div>
+        </div>
+
+        <!-- Challenge Screen -->
+        <div id="test-screen" class="hidden">
+            <div class="timer-container"><div id="timer-bar" style="background: var(--accent)"></div></div>
+            <div class="visual-area" id="visual-math"></div>
+            <div class="bg-white border-4 border-dashed rounded-3xl p-6 text-center mb-4" style="border-color: var(--card-border); background: var(--result-bg)">
+                <div class="text-5xl font-black" style="color: var(--text-main)"><span id="q1">?</span> × <span id="q2">?</span></div>
+                <div class="text-5xl font-black mt-3 border-b-8 inline-block px-6 min-w-[120px]" id="ans-val" style="color: var(--accent); border-color: var(--bg-main)">?</div>
+                <div id="feedback" class="mt-2 font-bold h-6 text-sm"></div>
+            </div>
+            <div class="keypad">
+                <div class="key" onclick="press('1')">1</div><div class="key" onclick="press('2')">2</div><div class="key" onclick="press('3')">3</div>
+                <div class="key" onclick="press('4')">4</div><div class="key" onclick="press('5')">5</div><div class="key" onclick="press('6')">6</div>
+                <div class="key" onclick="press('7')">7</div><div class="key" onclick="press('8')">8</div><div class="key" onclick="press('9')">9</div>
+                <div class="key" style="background: #f43f5e; color: white" onclick="clearAns()">C</div><div class="key" onclick="press('0')">0</div><div class="key" style="background: #10b981; color: white" onclick="check()">✓</div>
+            </div>
+        </div>
+    </div>
+
+    <img id="char-msg" src="" alt="مستر سبارك">
+</div>
+
+<script>
+    let score = 0, currentAns = "", expected = 0, currentLevel = [1, 5], timeLeft = 15, timerInt;
+    let highScore = localStorage.getItem('spark_math_high') || 0;
+    let isDark = false;
+
+    const characters = [
+        "https://img.freepik.com/free-vector/cute-boy-learning-math-cartoon-character_1308-59154.jpg",
+        "https://img.freepik.com/free-vector/cute-girl-holding-math-sign-cartoon-character_1308-59363.jpg"
+    ];
+    const emojis = ["🌸", "🍭", "🍦", "🎀", "🦄", "🌈", "🍓"];
+    const praises = ["أ. مصطفى فخور بك!", "أنت بطل الأكاديمية!", "ذكاء باهر!", "ممتاز جداً!", "أحسنت يا مبدع!"];
+
+    document.getElementById('high-score').innerText = highScore;
+
+    function toggleDark() {
+        isDark = !isDark;
+        document.body.classList.toggle('dark-mode');
+        document.getElementById('dark-btn').innerText = isDark ? '☀️' : '🌙';
+    }
+
+    function speak(text) {
+        window.speechSynthesis.cancel();
+        const m = new SpeechSynthesisUtterance(text);
+        m.lang = 'ar-SA';
+        window.speechSynthesis.speak(m);
+    }
+
+    function goHome() { clearInterval(timerInt); show('home-screen'); }
+
+    function show(id) {
+        ['home-screen', 'learn-grid', 'table-details', 'test-screen'].forEach(s => {
+            document.getElementById(s).classList.toggle('hidden', s !== id);
+        });
+        document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function showLearnGrid() {
+        show('learn-grid');
+        const gc = document.getElementById('grid-container');
+        gc.innerHTML = "";
+        for(let i=1; i<=12; i++) {
+            gc.innerHTML += `<div class="num-card" onclick="viewTable(${i})">${i}</div>`;
+        }
+    }
+
+    function viewTable(n) {
+        show('table-details');
+        document.getElementById('table-title').innerText = "جدول ضرب " + n;
+        const rc = document.getElementById('rows-container');
+        rc.innerHTML = "";
+        for(let i=1; i<=12; i++) {
+            rc.innerHTML += `
+                <div class="table-row-card">
+                    <span>${n}</span> <span style="color:var(--accent)">×</span> <span>${i}</span> <span style="color:var(--accent)">=</span>
+                    <span class="math-res-box">${n*i}</span>
+                </div>`;
+        }
+        speak(`جدول ضرب ${n}`);
+    }
+
+    function startTest(min, max) {
+        currentLevel = [min, max]; score = 0;
+        document.getElementById('score').innerText = score;
+        show('test-screen'); newQ();
+    }
+
+    function newQ() {
+        let n1 = Math.floor(Math.random() * (currentLevel[1] - currentLevel[0] + 1)) + currentLevel[0];
+        let n2 = Math.floor(Math.random() * 10) + 1;
+        expected = n1 * n2;
+        document.getElementById('q1').innerText = n1;
+        document.getElementById('q2').innerText = n2;
+        document.getElementById('feedback').innerText = "";
+        clearAns(); renderVisual(n1, n2);
+        speak(`${n1} ضرب ${n2}`);
+        startTimer();
+    }
+
+    function renderVisual(n1, n2) {
+        const area = document.getElementById('visual-math');
+        area.innerHTML = "";
+        const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+        for(let i=0; i < n1; i++) {
+            let group = document.createElement('div');
+            group.className = "visual-group";
+            for(let j=0; j < n2; j++) group.innerHTML += `<span style="font-size:1.2rem">${emoji}</span>`;
+            area.appendChild(group);
+        }
+    }
+
+    function startTimer() {
+        clearInterval(timerInt); timeLeft = 15;
+        const bar = document.getElementById('timer-bar');
+        timerInt = setInterval(() => {
+            timeLeft -= 0.1;
+            bar.style.width = (timeLeft / 15 * 100) + "%";
+            if(timeLeft <= 0) { clearInterval(timerInt); newQ(); }
+        }, 100);
+    }
+
+    function press(n) {
+        if(currentAns.length < 3) {
+            currentAns += n;
+            document.getElementById('ans-val').innerText = currentAns;
+            document.getElementById('ans-val').style.color = "var(--accent)";
+        }
+    }
+
+    function clearAns() {
+        currentAns = "";
+        document.getElementById('ans-val').innerText = "?";
+        document.getElementById('ans-val').style.color = "#ccc";
+    }
+
+    function check() {
+        if(!currentAns) return;
+        if(parseInt(currentAns) === expected) {
+            clearInterval(timerInt);
+            score += 10;
+            document.getElementById('score').innerText = score;
+            if(score > highScore) {
+                highScore = score;
+                localStorage.setItem('spark_math_high', highScore);
+                document.getElementById('high-score').innerText = highScore;
+            }
+            document.getElementById('feedback').innerText = "عبقري! ✅";
+            confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+            const char = document.getElementById('char-msg');
+            char.src = characters[Math.floor(Math.random() * characters.length)];
+            char.style.display = 'block';
+            speak(praises[Math.floor(Math.random()*praises.length)]);
+            setTimeout(() => { char.style.display = 'none'; newQ(); }, 2000);
+        } else {
+            document.getElementById('ans-val').style.color = "red";
+            speak("حاول مرة أخرى");
+            setTimeout(clearAns, 800);
+        }
+    }
+</script>
+</body>
+</html>
